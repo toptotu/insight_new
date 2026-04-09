@@ -1,0 +1,26 @@
+rules:
+  - id: solidity-reentrancy-external-call
+    patterns:
+      - pattern: |
+          $ADDR.call{value: $VAL}(...)
+      - pattern-not: |
+          require(...)
+          ...
+          $ADDR.call{value: $VAL}(...)
+    message: "Potential reentrancy: external call with value transfer. Use Checks-Effects-Interactions pattern."
+    severity: ERROR
+    languages: [generic]
+    metadata:
+      category: reentrancy
+      cwe: CWE-841
+
+  - id: solidity-state-after-call
+    pattern: |
+      $OBJ.call(...)
+      ...
+      $STATE = $VAL
+    message: "State modification after external call detected. This may be vulnerable to reentrancy attacks."
+    severity: WARNING
+    languages: [generic]
+    metadata:
+      category: reentrancy

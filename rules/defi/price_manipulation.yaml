@@ -1,0 +1,22 @@
+rules:
+  - id: defi-spot-price-oracle
+    pattern: |
+      $PRICE = $POOL.getReserves()
+    message: "Using spot price from AMM reserves is vulnerable to price manipulation via flash loans. Use TWAP oracle instead."
+    severity: ERROR
+    languages: [generic]
+    metadata:
+      category: price_manipulation
+      cwe: CWE-682
+
+  - id: defi-unchecked-slippage
+    patterns:
+      - pattern: |
+          $FUNC(..., minAmountOut: 0, ...)
+      - pattern: |
+          $FUNC(..., 0, ...)
+    message: "Zero slippage protection detected. This allows sandwich attacks and MEV exploitation."
+    severity: WARNING
+    languages: [generic]
+    metadata:
+      category: slippage

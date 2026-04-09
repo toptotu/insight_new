@@ -1,0 +1,36 @@
+rules:
+  - id: python-missing-auth-check
+    patterns:
+      - pattern: |
+          def $FUNC(request, ...):
+              ...
+      - pattern-not: |
+          def $FUNC(request, ...):
+              if not request.user.is_authenticated:
+                  ...
+      - pattern-not: |
+          @login_required
+          def $FUNC(...):
+              ...
+    message: "Function may be missing authentication check."
+    severity: WARNING
+    languages: [python]
+    metadata:
+      category: access_control
+
+  - id: python-hardcoded-secret
+    patterns:
+      - pattern: |
+          $VAR = "$SECRET"
+      - metavariable-regex:
+          metavariable: $VAR
+          regex: (password|secret|token|key|api_key|passwd|pwd)
+      - metavariable-regex:
+          metavariable: $SECRET
+          regex: .{8,}
+    message: "Hardcoded secret detected in variable '$VAR'. Use environment variables instead."
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: hardcoded_secret
+      cwe: CWE-798
