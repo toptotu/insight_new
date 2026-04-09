@@ -1,0 +1,19 @@
+rules:
+  - id: nft-weak-randomness-blockhash
+    pattern: |
+      blockhash(block.number)
+    message: "Using blockhash for randomness is predictable. Use Chainlink VRF or commit-reveal scheme."
+    severity: HIGH
+    languages: [generic]
+    metadata:
+      category: randomness
+      cwe: CWE-338
+
+  - id: nft-weak-randomness-timestamp
+    pattern: |
+      block.timestamp % $N
+    message: "Using block.timestamp for randomness is manipulable by miners. Use a secure randomness source."
+    severity: HIGH
+    languages: [generic]
+    metadata:
+      category: randomness

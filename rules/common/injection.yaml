@@ -1,0 +1,30 @@
+rules:
+  - id: python-sql-injection
+    patterns:
+      - pattern: |
+          $DB.execute("..." % $VAR)
+      - pattern: |
+          $DB.execute("..." + $VAR)
+      - pattern: |
+          $DB.execute(f"...{$VAR}...")
+    message: "Potential SQL injection: user input used directly in SQL query. Use parameterized queries."
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: sql_injection
+      cwe: CWE-89
+
+  - id: python-command-injection
+    patterns:
+      - pattern: |
+          subprocess.call($CMD + $VAR, shell=True)
+      - pattern: |
+          os.system($CMD + $VAR)
+      - pattern: |
+          os.popen($CMD + $VAR)
+    message: "Potential command injection: user input used in shell command."
+    severity: ERROR
+    languages: [python]
+    metadata:
+      category: command_injection
+      cwe: CWE-78
